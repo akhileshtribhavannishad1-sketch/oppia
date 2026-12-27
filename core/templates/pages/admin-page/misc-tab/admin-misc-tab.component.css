@@ -10,6 +10,10 @@
 .oppia-admin-page-card .oppia-query-form .mb-3 {
   margin-left: 0;
 }
+.oppia-admin-page-card .oppia-query-form input[type="submit"] {
+  max-width: 100%;
+  white-space: normal;
+}
 .oppia-admin-page-card .oppia-query-form label {
   font-weight: normal;
   width: 30%;
