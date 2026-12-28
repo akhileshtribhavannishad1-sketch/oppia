@@ -18,7 +18,12 @@
 
 import {EventEmitter} from '@angular/core';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
-import {TestBed, fakeAsync, flushMicrotasks} from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  flushMicrotasks,
+} from '@angular/core/testing';
 import {I18nLanguageCodeService} from 'services/i18n-language-code.service';
 import {LoaderService} from 'services/loader.service';
 import {UrlInterpolationService} from 'domain/utilities/url-interpolation.service';
@@ -119,9 +124,10 @@ describe('Splash Page', () => {
   });
 
   let component: SplashPageComponent;
+  let fixture: ComponentFixture<SplashPageComponent>;
   beforeEach(() => {
-    const splashPageComponent = TestBed.createComponent(SplashPageComponent);
-    component = splashPageComponent.componentInstance;
+    fixture = TestBed.createComponent(SplashPageComponent);
+    component = fixture.componentInstance;
   });
 
   it('should get static image url', function () {
@@ -190,6 +196,55 @@ describe('Splash Page', () => {
     expect(component.displayedTestimonialId).toBe(3);
     component.decrementDisplayedTestimonialId();
     expect(component.displayedTestimonialId).toBe(2);
+  });
+
+  it('should render accessible keyboard-focusable carousel controls', () => {
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const nativeElement: HTMLElement = fixture.nativeElement;
+    const carouselRegion = nativeElement.querySelector(
+      '.oppia-splash-section-five'
+    );
+    expect(carouselRegion).not.toBeNull();
+    expect(carouselRegion?.getAttribute('role')).toBe('region');
+    expect(carouselRegion?.getAttribute('aria-roledescription')).toBe(
+      'carousel'
+    );
+    expect(carouselRegion?.getAttribute('aria-label')).toBe(
+      'Student testimonials'
+    );
+
+    const testimonialContainer = nativeElement.querySelector(
+      '.oppia-splash-section-five-left-testimonial'
+    );
+    expect(testimonialContainer?.getAttribute('aria-live')).toBe('polite');
+    expect(testimonialContainer?.getAttribute('aria-atomic')).toBe('true');
+
+    const buttons = nativeElement.querySelectorAll(
+      '.splash-arrows-container button.oppia-splash-testimonial-arrow'
+    );
+    expect(buttons.length).toBe(2);
+
+    const prevButton = buttons[0] as HTMLButtonElement;
+    const nextButton = buttons[1] as HTMLButtonElement;
+    expect(prevButton.getAttribute('type')).toBe('button');
+    expect(prevButton.getAttribute('aria-label')).toBe('Previous testimonial');
+    expect(prevButton.querySelector('span')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+    expect(nextButton.getAttribute('type')).toBe('button');
+    expect(nextButton.getAttribute('aria-label')).toBe('Next testimonial');
+    expect(nextButton.querySelector('span')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+
+    nextButton.click();
+    expect(component.displayedTestimonialId).toBe(1);
+    prevButton.click();
+    expect(component.displayedTestimonialId).toBe(0);
+    prevButton.click();
+    expect(component.displayedTestimonialId).toBe(3);
   });
 
   it('should get testimonials correctly', function () {
